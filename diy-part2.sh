@@ -30,7 +30,9 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/M
 
 
 # ===== Enable MSM8916 WCNSS Bluetooth (for 410 dongles) =====
-# msm8916.dtsi already has wcnss-bt node, only kernel config is needed.
+# msm8916.dtsi already has wcnss-bt node; only kernel config is needed.
+# NOTE: Do NOT enable BT_HCIUART - it pulls in NEW dependencies (H4/NOKIA/etc)
+# that break non-interactive syncconfig. WCNSS BT uses BT_QCOMSMD instead.
 for cfg in target/linux/msm89xx/config-*; do
   for opt in \
     'CONFIG_BT=y' \
@@ -43,7 +45,6 @@ for cfg in target/linux/msm89xx/config-*; do
     'CONFIG_BT_BNEP_MC_FILTER=y' \
     'CONFIG_BT_BNEP_PROTO_FILTER=y' \
     'CONFIG_BT_HIDP=y' \
-    'CONFIG_BT_HCIUART=y' \
     'CONFIG_BT_QCA=y'; do
     key=$(echo "$opt" | cut -d= -f1)
     sed -i "/^# ${key} is not set/d; /^${key}=/d" "$cfg"
