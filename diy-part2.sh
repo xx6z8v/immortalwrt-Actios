@@ -27,3 +27,28 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/M
 # git clone https://github.com/gSpotx2f/luci-app-cpu-status-mini package/luci-app-cpu-status-mini
 # git clone https://github.com/lkiuyu/luci-app-temp-status package/luci-app-temp-status
 # git clone https://github.com/lkiuyu/DbusSmsForwardCPlus package/DbusSmsForwardCPlus
+
+
+# ===== Enable MSM8916 WCNSS Bluetooth (for 410 dongles) =====
+# msm8916.dtsi already has wcnss-bt node, only kernel config is needed.
+for cfg in target/linux/msm89xx/config-*; do
+  for opt in \
+    'CONFIG_BT=y' \
+    'CONFIG_BT_BREDR=y' \
+    'CONFIG_BT_LE=y' \
+    'CONFIG_BT_QCOMSMD=y' \
+    'CONFIG_BT_RFCOMM=y' \
+    'CONFIG_BT_RFCOMM_TTY=y' \
+    'CONFIG_BT_BNEP=y' \
+    'CONFIG_BT_BNEP_MC_FILTER=y' \
+    'CONFIG_BT_BNEP_PROTO_FILTER=y' \
+    'CONFIG_BT_HIDP=y' \
+    'CONFIG_BT_HCIUART=y' \
+    'CONFIG_BT_QCA=y'; do
+    key=$(echo "$opt" | cut -d= -f1)
+    sed -i "/^# ${key} is not set/d; /^${key}=/d" "$cfg"
+    echo "$opt" >> "$cfg"
+  done
+done
+echo "=== Bluetooth kernel config added ==="
+grep -h 'CONFIG_BT' target/linux/msm89xx/config-* | sort -u
