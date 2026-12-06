@@ -25,4 +25,11 @@ echo 'src-git store https://github.com/linkease/istore.git;main' >> feeds.conf.d
 # sed -i 's|src-git-full openstick https://github.com/lkiuyu/openstick-feeds.git|src-git-full openstick https://github.com/xuxin1955/openstick-feeds|g' feeds.conf.default
 
 
-
+# ===== Lock feeds to verified-good versions (2026-07-25 build) =====
+# Latest feeds upgraded glib2 to 2.88.1 and removed libffi -> build fails.
+# Lock packages/luci to the commits that produced a successful ufi001c build.
+sed -i 's|src-git packages https://github.com/immortalwrt/packages.git|src-git packages https://github.com/immortalwrt/packages.git^1adc48b0dbbfc374ecd584c9a9226f9e3fc00f6a|' feeds.conf.default 2>/dev/null || true
+sed -i 's|src-git packages https://github.com/openwrt/packages.git|src-git packages https://github.com/immortalwrt/packages.git^1adc48b0dbbfc374ecd584c9a9226f9e3fc00f6a|' feeds.conf.default 2>/dev/null || true
+sed -i 's|src-git luci https://github.com/immortalwrt/luci.git|src-git luci https://github.com/immortalwrt/luci.git^cc320be2afbc7118332fa1d746863fe243c1aa64|' feeds.conf.default 2>/dev/null || true
+echo "=== locked feeds ==="
+grep -E 'src-git.*(packages|luci)' feeds.conf.default || true
