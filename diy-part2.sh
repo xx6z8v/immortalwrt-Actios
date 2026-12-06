@@ -29,6 +29,16 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/M
 # git clone https://github.com/lkiuyu/DbusSmsForwardCPlus package/DbusSmsForwardCPlus
 
 
+# ===== Remove broken glib2 (missing libffi.so.8) to fix build =====
+# glib2 2.88.1 from feeds requires libffi which is absent in this repo's feeds.
+# Remove glib2 Makefile so defconfig cannot select/build it.
+rm -f feeds/packages/libs/glib2/Makefile 2>/dev/null || true
+# Remove only smpackage Makefiles that depend on glib2
+for f in feeds/smpackage/*/Makefile; do
+  [ -e "$f" ] || continue
+  grep -q 'glib2' "$f" 2>/dev/null && rm -f "$f"
+done
+
 # ===== Enable MSM8916 WCNSS Bluetooth (for 410 dongles) =====
 # msm8916.dtsi already has wcnss-bt node; only kernel config is needed.
 # NOTE: Do NOT enable BT_HCIUART - it pulls in NEW dependencies (H4/NOKIA/etc)
